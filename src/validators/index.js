@@ -25,6 +25,7 @@ const userRegisterValidator = () => {
             ),
 
         body("password")
+            .trim()
             .notEmpty()
             .withMessage("Password is required")
             .isLength({ min: 8, max: 128 })
@@ -50,7 +51,10 @@ const userLoginValidator = () =>{
 
         body("password")
             .notEmpty()
-            .withMessage("Password is required"),
+            .withMessage("Password is required")
+            .bail()
+            .custom((password) => password.trim().length > 0)
+            .withMessage("Password is not valid"),
     ]
 }
 
@@ -58,14 +62,19 @@ const userChangeCurrentPasswordValidator = () => {
     return [
         body("oldPassword")
             .notEmpty()
-            .withMessage("Old Password is required"),
+            .withMessage("Old Password is required")
+            .bail()
+            .custom((password) => password.trim().length > 0)
+            .withMessage("Old Password is not valid"),
 
         body("newPassword")
             .notEmpty()
             .withMessage("New Password is required")
+            .bail()
+            .custom((password) => password.trim().length > 0)
+            .withMessage("New Password is not valid")
             .isLength({ min: 8, max: 128 })
             .withMessage("Password must be between 8 and 128 characters"),
-
     ];
 };
 
