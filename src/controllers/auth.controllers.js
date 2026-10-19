@@ -99,6 +99,11 @@ const login = asyncHandler(async(req, res) => {
     if (!isPasswordValid){
         throw new ApiError(400, "Invalid credentials");
     }
+
+    if (!user.isEmailVerified) {
+        throw new ApiError(403, "Please verify your email before logging in");
+    }
+    
     const loggedInUser = await User.findById(user._id).select(
     "-password -refreshToken -emailVerificationToken -emailVerificationExpiry"
     );
@@ -208,13 +213,22 @@ const verifyEmail = asyncHandler (async (req, res) => {
 });
 
 const resendEmailVerification = asyncHandler (async (req, res) => {
-    const user = await User.findById(req.user?._id);
+    const { email } = req.body;
 
-    if (!user){
-        throw new ApiError(404, "User does not exist")
+    if (!email) {
+        throw new ApiError(400, "Email is required");
     }
-    if (user.isEmailVerified){
-        throw new ApiError(409, "Email is already verified")
+
+    const user = await User.findOne({ email });
+
+    if (!user || user.isEmailVerified) {
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                {},
+                "If the account exists and needs verification, a verification email will be sent"
+            )
+        );
     }
 
     
@@ -227,7 +241,7 @@ const resendEmailVerification = asyncHandler (async (req, res) => {
 
     await sendEmail(
         {
-            email: user?.email,
+            email: user.email,
             subject: "Please verify your email",
             mailgenContent: emailVerificationMailgenContent(
                 user.username,
@@ -236,15 +250,13 @@ const resendEmailVerification = asyncHandler (async (req, res) => {
         }
     );
 
-    return res
-        .status(200)
-        .json(
-            new ApiResponse (
-                200,
-                {},
-                "Verification Mail has been sent to your email ID"
-            ),
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "If the account exists and needs verification, a verification email will be sent"
         )
+    );
 });
 
 const refreshAccessToken = asyncHandler (async (req, res) => {
