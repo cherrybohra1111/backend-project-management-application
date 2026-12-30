@@ -257,25 +257,20 @@ const addMembersToProject = asyncHandler(async (req, res) => {
         throw new ApiError(404, "User does not exist");
     }
 
-    const projectMember = await ProjectMember.findOneAndUpdate(
-        {
-            user: new mongoose.Types.ObjectId(user._id),
-            project : new mongoose.Types.ObjectId(projectId),
-        },
-        {
-            $set : {
-                role : role,
-            },
-            $setOnInsert : {
-                user: new mongoose.Types.ObjectId(user._id),
-                project : new mongoose.Types.ObjectId(projectId),
-            }
-        },
-        {
-            new: true,
-            upsert: true,
-        }
-    );
+    const existing = await ProjectMember.findOne({
+        user: user._id,
+        project: projectId,
+    });
+
+    if (existing) {
+        throw new ApiError(409, "User is already a member of this project");
+    }
+
+    const projectMember = await ProjectMember.create({
+        user: user._id,
+        project: projectId,
+        role,
+    });
     return res
         .status(201)
         .json(new ApiResponse(201, projectMember, "Project member added successfully"));
