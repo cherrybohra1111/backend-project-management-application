@@ -7,7 +7,10 @@ const app = express();
 // basic configurations
 app.use(express.json({ limit: "16kb"}))
 app.use(express.urlencoded({extended: true, limit: "16kb"}))
-app.use(express.static("public"));
+app.use(express.static("public", {
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+}));
+
 app.use(cookieParser());
 
 // cors configuartions
