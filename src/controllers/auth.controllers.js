@@ -369,7 +369,8 @@ const resetForgotPassword = asyncHandler (async (req, res) =>{
     user.forgotPasswordExpiry = undefined
     user.forgotPasswordToken = undefined
 
-    user.password= newPassword
+    user.password= newPassword;
+    user.refreshToken = undefined; 
     await user.save({validateBeforeSave: false})
 
     return res
@@ -395,7 +396,8 @@ const changeCurrentPassword = asyncHandler (async (req, res) =>{
         throw new ApiError(400, "Invalid old Password")
     }
 
-    user.password = newPassword
+    user.password = newPassword;
+    user.refreshToken = undefined; 
     await user.save({validateBeforeSave: false})
 
     return res
