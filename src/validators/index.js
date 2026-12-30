@@ -25,12 +25,15 @@ const userRegisterValidator = () => {
             ),
 
         body("password")
-            .trim()
             .notEmpty()
             .withMessage("Password is required")
+            .bail()
+            .custom((password) => password.trim().length > 0)
+            .withMessage("Password is not valid")
+            .bail()
             .isLength({ min: 8, max: 128 })
             .withMessage("Password must be between 8 and 128 characters"),
-
+        
         body("fullName")
             .optional()
             .trim()
@@ -73,6 +76,7 @@ const userChangeCurrentPasswordValidator = () => {
             .bail()
             .custom((password) => password.trim().length > 0)
             .withMessage("New Password is not valid")
+            .bail()
             .isLength({ min: 8, max: 128 })
             .withMessage("Password must be between 8 and 128 characters"),
     ];
@@ -85,7 +89,8 @@ const userForgotPasswordValidator = () => {
             .notEmpty()
             .withMessage("Email is required")
             .isEmail()
-            .withMessage("Email is invalid"),
+            .withMessage("Email is invalid")
+            .normalizeEmail(),
     ];
 }
 
@@ -153,7 +158,8 @@ const addMemberToProjectValidator = () => {
       .notEmpty()
       .withMessage("Email is required")
       .isEmail()
-      .withMessage("Email is invalid"),
+      .withMessage("Email is invalid")
+      .normalizeEmail(),
     body("role")
       .notEmpty()
       .withMessage("Role is required")

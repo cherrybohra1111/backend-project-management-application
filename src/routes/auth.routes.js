@@ -46,5 +46,5 @@ router.route("/reset-password/:resetToken").post(
 router.route("/logout").post(verifyJWT, logoutUser);
 router.route("/current-user").get(verifyJWT, getCurrentUser);
 router.route("/change-password").post(verifyJWT,userChangeCurrentPasswordValidator(), validate, changeCurrentPassword);
-router.route("/resend-email-verification").post(resendEmailVerification);
+router.route("/resend-email-verification").post(userForgotPasswordValidator(), validate, resendEmailVerification);
 export default router;
