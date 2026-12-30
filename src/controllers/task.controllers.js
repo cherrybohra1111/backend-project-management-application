@@ -209,7 +209,7 @@ const updateTask = asyncHandler (async (req, res) => {
     
         const updateData = {};
     
-        if (assignedTo) {
+        if (assignedTo !== undefined) {
             if (assignedTo === null) {
                 updateData.assignedTo = null;
             } else {
