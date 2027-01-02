@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import rateLimit from "express-rate-limit";
 
 const app = express();
 
@@ -29,8 +30,19 @@ import projectRouter from "./routes/project.routes.js"
 import taskRouter from "./routes/task.routes.js"
 import noteRouter from "./routes/note.routes.js"
 
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 50,                // per IP address
+    message: {
+        statusCode: 429,
+        message: "Too many requests, please try again later",
+        success: false,
+        errors: [],
+    },
+});
+
 app.use("/api/v1/healthcheck",healthCheckRouter);
-app.use("/api/v1/auth",authRouter);
+app.use("/api/v1/auth", authLimiter, authRouter);
 app.use("/api/v1/projects", projectRouter);
 app.use("/api/v1/tasks", taskRouter);
 app.use("/api/v1/notes", noteRouter);
